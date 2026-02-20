@@ -1,0 +1,18 @@
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: setup java
+        uses: actions/setup-java@v2
+        with: { java-version: '11', distribution: 'adopt' }
+      - name: build
+        run: | 
+          npm install -g cordova
+          cordova create app com.hanz.music Musicplayertest1
+          cd app && cordova platform add android && cp ../index.html www/ && cordova build android --debug
+      - name: upload
+        uses: actions/upload-artifact@v2
+        with: { name: APK, path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk }
